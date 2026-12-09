@@ -130,7 +130,12 @@ class GigaAMEngine:
         if audio.size <= SHORTFORM_MAX_SAMPLES:
             text = self.decode(audio)
             return duration, [Segment(0.0, duration, text)] if text else []
-        result = self.model.transcribe_longform(path)
+        # Pass the loaded VAD: by default gigaam loads it again from its own cache dir and
+        # downloads it if missing (the pod has no internet). Its step is VAD_STEP_S.
+        assert abs(self.vad.step_sec - VAD_STEP_S) < 1e-9
+        result = self.model.transcribe_longform(
+            path, vad=lambda audio: self.vad.speech_probs(audio).numpy()
+        )
         result = result[HEAD] if isinstance(result, dict) else result
         return duration, [
             Segment(float(s.start), float(s.end), s.text.strip())

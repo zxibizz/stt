@@ -8,6 +8,7 @@ import pytest
 
 pytestmark = pytest.mark.model
 AUDIO = "https://cdn.chatwm.opensmodel.sberdevices.ru/GigaAM/example.wav"
+LONG_AUDIO = "https://cdn.chatwm.opensmodel.sberdevices.ru/GigaAM/long_example.wav"
 
 
 @pytest.fixture(scope="module")
@@ -56,3 +57,21 @@ def test_dictation(engine, audio):
 def test_decode_file(engine, audio):
     duration, segments = engine.decode_file(audio[0])
     assert 10 < duration < 13 and "похвал" in segments[0].text
+
+
+def test_decode_long_file_without_network(engine, tmp_path, monkeypatch):
+    """>30 s goes through VAD segmentation; nothing may be loaded or downloaded on the way."""
+    import gigaam
+    import gigaam.vad_utils
+
+    path = str(tmp_path / "long.wav")
+    urllib.request.urlretrieve(LONG_AUDIO, path)
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("model loading at request time")
+
+    monkeypatch.setattr(gigaam.vad_utils, "get_vad_model", forbidden)
+    monkeypatch.setattr(gigaam, "load_model", forbidden)
+    duration, segments = engine.decode_file(path)
+    assert duration > 60 and len(segments) >= 2
+    assert "Вечерня отошла давно" in segments[0].text
