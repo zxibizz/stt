@@ -1,0 +1,57 @@
+[project]
+name = "stt"
+version = "0.1.0"
+description = "Russian speech recognition service (GigaAM-v4): OpenAI-compatible transcriptions and live dictation over WebSocket"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "gigaam",
+    "torch>=2.6",
+    "torchaudio>=2.6",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+    "python-multipart>=0.0.18",
+    "numpy>=2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "httpx>=0.28",
+    "ruff>=0.8",
+    "soundfile>=0.14.0",
+]
+
+[project.scripts]
+stt = "stt.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/stt"]
+
+[tool.uv.sources]
+gigaam = { git = "https://github.com/salute-developers/GigaAM.git", rev = "323ca6982c2238f9a7dd728e769dce09e1bcb908" }
+torch = { index = "pytorch-cpu" }
+torchaudio = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI File()/Form() defaults
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["model: needs the real GigaAM model (slow, downloads ~0.5 GB)"]
+addopts = "-m 'not model'"

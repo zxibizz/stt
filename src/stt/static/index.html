@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Диктовка</title>
+<style>
+  :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+  body { margin: 0; padding: 16px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  main { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+  h1 { font-size: 20px; margin: 0; }
+  textarea { width: 100%; box-sizing: border-box; min-height: 45vh; font: 17px/1.45 system-ui, sans-serif;
+             padding: 12px; border-radius: 12px; border: 1px solid #8886; resize: vertical; }
+  .row { display: flex; gap: 12px; align-items: center; }
+  button { font-size: 17px; border: 0; border-radius: 999px; padding: 14px 22px; cursor: pointer;
+           background: #2563eb; color: #fff; min-width: 140px; }
+  button[data-state="listening"] { background: #dc2626; }
+  button[data-state="starting"], button[data-state="finishing"] { opacity: .6; }
+  #status { color: #888; font-size: 14px; }
+  p.small { color: #888; font-size: 13px; margin: 0; }
+  code { font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Диктовка</h1>
+  <textarea id="text" placeholder="Нажмите «Говорить» — текст появится здесь по ходу речи"></textarea>
+  <div class="row">
+    <button id="mic" type="button">Говорить</button>
+    <span id="status"></span>
+  </div>
+  <p class="small">Подключить в своё приложение: <code>&lt;script src="/dictate.js"&gt;</code>,
+    затем <code>SttDictation.attach(textarea, {button})</code>. API: <a href="/docs">/docs</a>.</p>
+</main>
+<script src="/dictate.js"></script>
+<script>
+  const btn = document.getElementById("mic");
+  const status = document.getElementById("status");
+  const labels = { idle: "Говорить", starting: "…", listening: "Стоп", finishing: "…" };
+  const states = { idle: "", starting: "подключаюсь", listening: "слушаю", finishing: "дописываю" };
+  SttDictation.attach(document.getElementById("text"), {
+    button: btn,
+    onState(s) {
+      btn.textContent = labels[s];
+      if (s === "starting") status.dataset.error = "";
+      if (s !== "idle" || !status.dataset.error) status.textContent = states[s];
+    },
+    onError(e) { status.dataset.error = "1"; status.textContent = "ошибка: " + e.message; },
+  });
+</script>
+</body>
+</html>
