@@ -1,7 +1,7 @@
 /*
  * stt live dictation client — text appears in the input while you speak.
  *
- *   <script src="https://stt.priv.bubas.cc/dictate.js"></script>
+ *   <script src="https://<stt-host>/dictate.js"></script>
  *   const d = SttDictation.attach(textarea, { button: micButton });  // click toggles
  *
  * Lower level:

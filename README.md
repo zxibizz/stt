@@ -19,7 +19,7 @@
 ## Подключить в веб-приложение
 
 ```html
-<script src="https://stt.priv.bubas.cc/dictate.js"></script>
+<script src="https://<stt-host>/dictate.js"></script>
 <script>
   SttDictation.attach(document.querySelector("textarea"), { button: document.querySelector("#mic") });
 </script>
